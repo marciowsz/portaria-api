@@ -1,0 +1,16 @@
+# Por padrão os testes usam H2 no modo PostgreSQL.
+# No CI, TEST_DB_URL aponta para um PostgreSQL de verdade.
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:h2:mem:portaria-test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH}
+    username: ${TEST_DB_USER:sa}
+    password: ${TEST_DB_PASSWORD:}
+
+portaria:
+  jwt:
+    segredo: segredo-de-teste-com-mais-de-32-bytes!!
+  camera:
+    api-key: chave-camera-teste
+  admin:
+    usuario: admin
+    senha: senha-admin-teste

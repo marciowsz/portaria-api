@@ -1,0 +1,60 @@
+### Exemplos para o perfil dev (./mvnw spring-boot:run -Dspring-boot.run.profiles=dev)
+### Rode no IntelliJ ou na extensão REST Client do VS Code.
+
+@base = http://localhost:8080
+@chave = dev-camera-key
+
+### 1. Login do administrador
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"usuario": "admin", "senha": "admin123"}
+
+###
+@token = {{login.response.body.token}}
+
+### 2. Cadastra um veículo da frota
+POST {{base}}/veiculos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"placa": "ABC1D23", "descricao": "Caminhão basculante 07"}
+
+### 3. A câmera envia uma leitura confiável -> LIBERADO
+POST {{base}}/eventos
+X-API-Key: {{chave}}
+Content-Type: application/json
+
+{"placa": "ABC1D23", "confianca": 0.91, "horario": "2026-10-27T08:14:03-03:00",
+ "caminho_frame": "frames/p0042_q213.jpg", "caminho_recorte": "recortes/p0042_q213.jpg", "status": "auto"}
+
+### 4. Reenvio do mesmo evento -> 200, mesma passagem
+POST {{base}}/eventos
+X-API-Key: {{chave}}
+Content-Type: application/json
+
+{"placa": "ABC1D23", "confianca": 0.91, "horario": "2026-10-27T08:14:03-03:00", "status": "auto"}
+
+### 5. Leitura duvidosa -> CONFERENCIA
+# @name duvidosa
+POST {{base}}/eventos
+X-API-Key: {{chave}}
+Content-Type: application/json
+
+{"placa": "PIX0B14", "confianca": 0.62, "horario": "2026-10-27T09:30:00-03:00", "status": "auto"}
+
+### 6. Fila de conferência
+GET {{base}}/conferencias
+Authorization: Bearer {{token}}
+
+### 7. O operador lê o recorte e corrige a placa
+POST {{base}}/conferencias/{{duvidosa.response.body.id}}/correcao
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"placa": "ABC1D23"}
+
+### 8. Histórico da passagem
+GET {{base}}/passagens/{{duvidosa.response.body.id}}/historico
+Authorization: Bearer {{token}}

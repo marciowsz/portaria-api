@@ -1,0 +1,31 @@
+# Sobe a API e um PostgreSQL local: docker compose up --build
+# Os valores abaixo são de exemplo, só para a sua máquina.
+services:
+  banco:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: portaria
+      POSTGRES_USER: portaria
+      POSTGRES_PASSWORD: portaria
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portaria"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      banco:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://banco:5432/portaria
+      DATABASE_USER: portaria
+      DATABASE_PASSWORD: portaria
+      JWT_SEGREDO: troque-este-segredo-local-de-32-bytes
+      CAMERA_API_KEY: chave-camera-local
+      ADMIN_USUARIO: admin
+      ADMIN_SENHA: admin12345
+    ports:
+      - "8080:8080"

@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: portaria-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/portaria}
+    username: ${DATABASE_USER:portaria}
+    password: ${DATABASE_PASSWORD:portaria}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  error:
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+portaria:
+  # Sem valor padrão de propósito: em produção os segredos vêm só de variáveis de ambiente.
+  jwt:
+    segredo: ${JWT_SEGREDO:}
+    validade: ${JWT_VALIDADE:PT8H}
+  camera:
+    api-key: ${CAMERA_API_KEY:}
+  admin:
+    usuario: ${ADMIN_USUARIO:}
+    senha: ${ADMIN_SENHA:}
+  regra:
+    confianca-minima: 0.70

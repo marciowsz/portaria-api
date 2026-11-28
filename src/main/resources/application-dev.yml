@@ -1,0 +1,16 @@
+# Perfil para rodar na máquina sem PostgreSQL: banco H2 em memória e segredos de exemplo.
+# Nunca use estes valores fora do seu computador.
+spring:
+  datasource:
+    url: jdbc:h2:mem:portaria;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password:
+
+portaria:
+  jwt:
+    segredo: dev-segredo-apenas-local-com-32-bytes-ou-mais
+  camera:
+    api-key: dev-camera-key
+  admin:
+    usuario: admin
+    senha: admin123
