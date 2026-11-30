@@ -1,0 +1,8 @@
+# Perfil da versão online de demonstração (Render).
+# Banco H2 em memória: os dados de exemplo voltam ao estado inicial a cada reinício.
+# Os segredos (JWT_SEGREDO, ADMIN_SENHA) continuam vindo de variáveis de ambiente.
+spring:
+  datasource:
+    url: jdbc:h2:mem:portaria;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password:

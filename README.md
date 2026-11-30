@@ -6,6 +6,16 @@ Back-end da portaria que recebe o resultado de um **leitor de placas por visão 
 
 Nasceu do meu estágio na Granorte, onde construí o pipeline que lê as placas (detector YOLO + OCR + votação entre quadros). Lá o modelo emite um evento por passagem. Aqui está o outro lado: o serviço que recebe esse evento, aplica as regras do negócio e guarda o histórico de quem decidiu o quê.
 
+## Demo online
+
+**Swagger:** https://portaria-api.onrender.com/swagger-ui.html (no plano gratuito, o primeiro acesso pode levar até 1 minuto)
+
+1. Em `POST /auth/login`, entre com usuário `demo` e senha `demo12345` (papel OPERADOR) e copie o token.
+2. Clique em **Authorize**: cole o token em `operador` e use a chave `demo-camera-key` em `camera`.
+3. Veja a fila em `GET /conferencias`, resolva uma passagem ou envie um evento novo em `POST /eventos`.
+
+A demo usa banco em memória com dados de exemplo, que voltam ao estado inicial a cada reinício. O cadastro de veículos é só para ADMIN, cuja senha é gerada pelo Render e não é pública.
+
 **Stack:** Java 21 · Spring Boot 4 · Spring Security (JWT + chave de API) · Spring Data JPA · PostgreSQL · Flyway · springdoc/Swagger · JUnit 5 · GitHub Actions · Docker
 
 ## Como funciona

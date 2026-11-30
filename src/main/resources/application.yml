@@ -15,6 +15,8 @@ spring:
     default-property-inclusion: non_null
 
 server:
+  # o Render (e outras plataformas) informa a porta pela variável PORT
+  port: ${PORT:8080}
   error:
     include-stacktrace: never
 
