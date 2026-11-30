@@ -21,7 +21,8 @@ public class AuditoriaService {
     /** Grava na mesma transação da operação: se ela falhar, o registro também não fica. */
     @Transactional(propagation = Propagation.MANDATORY)
     public void registrar(RegistroAuditoria.Entidade entidade, Long id, String acao, String detalhe, String usuario) {
-        repositorio.save(new RegistroAuditoria(entidade, id, acao, detalhe, usuario, relogio.instant()));
+        String texto = detalhe == null || detalhe.length() <= 300 ? detalhe : detalhe.substring(0, 299) + "…";
+        repositorio.save(new RegistroAuditoria(entidade, id, acao, texto, usuario, relogio.instant()));
     }
 
     @Transactional(readOnly = true)

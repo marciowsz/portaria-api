@@ -14,4 +14,6 @@ RUN useradd --system --uid 10001 portaria
 COPY --from=build /app/target/portaria-api-*.jar app.jar
 USER portaria
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
+# opções da JVM por variável, para cada ambiente ajustar (o render.yaml usa valores menores)
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
+ENTRYPOINT ["java", "-jar", "app.jar"]

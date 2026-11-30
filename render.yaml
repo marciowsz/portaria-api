@@ -10,6 +10,9 @@ services:
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: demo
+      # instância gratuita de 512 MB: heap menor, GC simples e subida mais rápida
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=60 -XX:MaxMetaspaceSize=150m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
       # Gerados pelo Render: nunca aparecem no código
       - key: JWT_SEGREDO
         generateValue: true

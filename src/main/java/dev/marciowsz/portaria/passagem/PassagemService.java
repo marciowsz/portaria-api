@@ -3,6 +3,8 @@ package dev.marciowsz.portaria.passagem;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
+import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 
@@ -11,6 +13,7 @@ import dev.marciowsz.portaria.auditoria.RegistroAuditoria;
 import dev.marciowsz.portaria.auditoria.RegistroAuditoria.Entidade;
 import dev.marciowsz.portaria.comum.NaoEncontradoException;
 import dev.marciowsz.portaria.comum.Placa;
+import dev.marciowsz.portaria.comum.RequisicaoInvalidaException;
 import dev.marciowsz.portaria.passagem.PassagemDtos.EventoPlaca;
 import dev.marciowsz.portaria.veiculo.VeiculoService;
 import org.springframework.data.domain.Page;
@@ -44,6 +47,9 @@ public class PassagemService {
     public Recebimento receber(EventoPlaca evento) {
         String camera = evento.cameraOuPadrao();
         String placa = Placa.normalizar(evento.placa());
+        if (placa.isEmpty()) {
+            throw new RequisicaoInvalidaException("A placa lida não tem letras nem números: " + evento.placa());
+        }
 
         Optional<Passagem> existente = buscarEvento(evento);
         if (existente.isPresent()) {
@@ -55,7 +61,7 @@ public class PassagemService {
         BigDecimal confianca = evento.confianca().setScale(3, RoundingMode.DOWN);
         RegraDeDecisao.Resultado resultado = regra.avaliar(placa, confianca, status, veiculos.porPlaca(placa));
         Passagem p = repositorio.saveAndFlush(new Passagem(camera, placa, Placa.valida(placa) ? placa : null,
-                confianca, evento.horario(), status, evento.caminhoFrame(), evento.caminhoRecorte(),
+                confianca, horario(evento), status, evento.caminhoFrame(), evento.caminhoRecorte(),
                 resultado, relogio.instant()));
 
         auditoria.registrar(Entidade.PASSAGEM, p.getId(), "DECISAO_AUTOMATICA",
@@ -67,7 +73,15 @@ public class PassagemService {
     @Transactional(readOnly = true)
     public Optional<Passagem> buscarEvento(EventoPlaca evento) {
         return repositorio.findByCameraAndPlacaLidaAndHorario(
-                evento.cameraOuPadrao(), Placa.normalizar(evento.placa()), evento.horario());
+                evento.cameraOuPadrao(), Placa.normalizar(evento.placa()), horario(evento));
+    }
+
+    /**
+     * O banco guarda o horário com precisão de microssegundos. Sem truncar, um evento com nanossegundos
+     * seria gravado arredondado e o reenvio não o encontraria (quebrando a idempotência).
+     */
+    private static OffsetDateTime horario(EventoPlaca evento) {
+        return evento.horario().truncatedTo(ChronoUnit.MICROS);
     }
 
     @Transactional(readOnly = true)

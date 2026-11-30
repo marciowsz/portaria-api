@@ -63,7 +63,7 @@ public class Passagem {
         this.caminhoFrame = caminhoFrame;
         this.caminhoRecorte = caminhoRecorte;
         this.decisao = resultado.decisao();
-        this.motivo = resultado.motivo();
+        this.motivo = limitar(resultado.motivo());
         this.pendente = resultado.decisao() == Decisao.CONFERENCIA;
         this.recebidoEm = recebidoEm;
     }
@@ -74,7 +74,7 @@ public class Passagem {
             throw new IllegalArgumentException("Uma resolução precisa liberar ou negar.");
         }
         this.decisao = decisaoFinal;
-        this.motivo = motivo;
+        this.motivo = limitar(motivo);
         this.pendente = false;
         this.resolvidoPor = operador;
         this.resolvidoEm = agora;
@@ -84,10 +84,15 @@ public class Passagem {
     public void corrigirPlaca(String placa, RegraDeDecisao.Resultado resultado, String operador, Instant agora) {
         this.placaFinal = placa;
         if (resultado.decisao() == Decisao.CONFERENCIA) {
-            this.motivo = resultado.motivo();
+            this.motivo = limitar(resultado.motivo());
         } else {
             resolver(resultado.decisao(), resultado.motivo(), operador, agora);
         }
+    }
+
+    /** A coluna motivo tem 200 caracteres; um motivo de bloqueio longo não pode derrubar o registro da passagem. */
+    private static String limitar(String texto) {
+        return texto.length() <= 200 ? texto : texto.substring(0, 199) + "…";
     }
 
     public Long getId() { return id; }

@@ -3,6 +3,8 @@ package dev.marciowsz.portaria.comum;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -34,6 +36,17 @@ class TratadorDeErros {
     ProblemDetail edicaoSimultanea(ObjectOptimisticLockingFailureException e) {
         return problema(HttpStatus.CONFLICT, "Conflito",
                 "Outro operador alterou este registro ao mesmo tempo. Recarregue e tente de novo.");
+    }
+
+    @ExceptionHandler(PropertyReferenceException.class)
+    ProblemDetail ordenacaoInvalida(PropertyReferenceException e) {
+        return problema(HttpStatus.BAD_REQUEST, "Parâmetro inválido",
+                "Não é possível ordenar por '" + e.getPropertyName() + "'.");
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail dadoDuplicado(DataIntegrityViolationException e) {
+        return problema(HttpStatus.CONFLICT, "Conflito", "O registro conflita com um dado que já existe.");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

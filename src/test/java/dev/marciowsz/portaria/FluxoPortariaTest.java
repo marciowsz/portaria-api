@@ -151,6 +151,32 @@ class FluxoPortariaTest {
         }
 
         @Test
+        void bloqueioComMotivoLongoNaoDerrubaOEvento() throws Exception {
+            cadastrar("ABC1D23");
+            String motivo = "x".repeat(200);
+            mvc.perform(post("/veiculos/ABC1D23/bloqueio").header("Authorization", admin)
+                    .contentType(MediaType.APPLICATION_JSON).content("{\"motivo\":\"" + motivo + "\"}"))
+                    .andExpect(status().isOk());
+            enviar(evento("ABC1D23", "0.95", "2026-10-27T15:00:00-03:00", "auto"))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.decisao").value("NEGADO"))
+                    .andExpect(jsonPath("$.motivo").value(org.hamcrest.Matchers.hasLength(200)));
+        }
+
+        @Test
+        void reenvioComNanossegundosContinuaIdempotente() throws Exception {
+            String json = evento("ABC1D23", "0.91", "2026-10-27T08:14:03.123456789-03:00", "auto");
+            long primeiro = enviarERetornarId(json);
+            enviar(json).andExpect(status().isOk()).andExpect(jsonPath("$.id").value(primeiro));
+        }
+
+        @Test
+        void placaSemLetrasNemNumerosRecebe422() throws Exception {
+            enviar(evento("---", "0.91", "2026-10-27T08:14:03-03:00", "auto"))
+                    .andExpect(status().isUnprocessableContent());
+        }
+
+        @Test
         void eventoInvalidoRecebe400ComOsCampos() throws Exception {
             enviar("{\"placa\":\"ABC1D23\",\"confianca\":1.5,\"horario\":\"2026-10-27T08:14:03-03:00\",\"status\":\"talvez\"}")
                     .andExpect(status().isBadRequest())
@@ -274,6 +300,12 @@ class FluxoPortariaTest {
                     .content("{\"placa\":\"abc1d23\",\"descricao\":\"de novo\"}")).andExpect(status().isConflict());
             mvc.perform(post("/veiculos").header("Authorization", admin).contentType(MediaType.APPLICATION_JSON)
                     .content("{\"placa\":\"12345\",\"descricao\":\"x\"}")).andExpect(status().isUnprocessableContent());
+        }
+
+        @Test
+        void ordenacaoPorCampoInexistenteRecebe400() throws Exception {
+            mvc.perform(get("/passagens?sort=xyz").header("Authorization", operador))
+                    .andExpect(status().isBadRequest());
         }
 
         @Test
