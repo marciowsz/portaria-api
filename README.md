@@ -8,7 +8,7 @@ Nasceu do meu estágio na Granorte, onde construí o pipeline que lê as placas 
 
 ## Demo online
 
-**Swagger:** https://portaria-api.onrender.com/swagger-ui.html (no plano gratuito, o primeiro acesso pode levar até 2 minutos)
+**Swagger:** https://portaria-api-a4qf.onrender.com/swagger-ui.html (no plano gratuito, o primeiro acesso pode levar até 2 minutos)
 
 1. Em `POST /auth/login`, entre com usuário `demo` (OPERADOR) ou `demoadmin` (ADMIN, pode cadastrar e bloquear veículos), senha `demo12345`, e copie o token.
 2. Clique em **Authorize**: cole o token em `operador` e use a chave `demo-camera-key` em `camera`.
